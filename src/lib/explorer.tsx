@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { Dirent } from "node:fs";
 import { getAbsolutePath, getDirents, readDirent } from "./dir.js";
+import { Page } from "../components/Page.js";
 
 export async function mountFilePath(app: Hono, dirent: Dirent<string>) {
   if (!dirent.isFile()) {
@@ -22,7 +23,7 @@ export async function createAppExplorer(path = process.cwd()) {
   const dirents = await getDirents(path);
 
   app.get("/", (ctx) => {
-    return ctx.text(dirents.map((d) => d.name).join("\n"));
+    return ctx.render(<Page dirents={dirents} />);
   });
 
   await Promise.all(
