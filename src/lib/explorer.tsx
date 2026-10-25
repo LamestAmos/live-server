@@ -26,12 +26,7 @@ export async function createAppExplorer(path = process.cwd()) {
     return ctx.render(<Page dirents={dirents} />);
   });
 
-  await Promise.all(
-    dirents.map(async (dirent) => {
-      // if (dirent.name === "node_modules") return;
-      await mountFilePath(app, dirent);
-    }),
-  );
+  await Promise.all(dirents.map((dirent) => mountFilePath(app, dirent)));
 
   return app;
 }
