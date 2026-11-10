@@ -1,6 +1,7 @@
 import type { Dirent } from "node:fs";
 import { opendir, readFile } from "node:fs/promises";
-import { resolve, relative } from "node:path";
+import { resolve, relative, dirname } from "node:path";
+import { args } from "./args.js";
 
 export async function readDirent(dirent: Dirent<string>) {
   const contents = await readFile(getAbsolutePath(dirent), { encoding: "utf8" });
@@ -12,17 +13,25 @@ export function getAbsolutePath(dirent: Dirent<string>) {
 }
 
 export function getRelativePath(dirent: Dirent<string>) {
-  return relative(process.cwd(), getAbsolutePath(dirent));
+  return relative(args.path, getAbsolutePath(dirent));
+}
+
+export function getParentPath(dirent: Dirent<string>) {
+  const relativePath = getRelativePath(dirent);
+  const parentPath = dirname(relativePath);
+  const arr = parentPath.split("/");
+  arr.pop();
+  return arr.join("/");
 }
 
 export async function getDirents(path: string) {
-  const dirPaths: Dirent<string>[] = [];
+  const dirents: Dirent<string>[] = [];
   try {
     const dir = await opendir(path);
-    for await (const dirent of dir) dirPaths.push(dirent);
+    for await (const dirent of dir) dirents.push(dirent);
   } catch (err) {
     console.error(err);
   }
 
-  return dirPaths;
+  return dirents;
 }

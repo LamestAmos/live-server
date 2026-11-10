@@ -1,6 +1,6 @@
 import type { FC } from "hono/jsx";
 import type { Dirent } from "node:fs";
-import { getRelativePath } from "../lib/dir.js";
+import { getParentPath, getRelativePath } from "../lib/dir.js";
 
 const FolderSVG: FC = () => {
   return (
@@ -22,9 +22,13 @@ const FileSVG: FC = () => {
   );
 };
 
-export const DirectoryPage: FC<{ dirents: Dirent<string>[] }> = ({ dirents }) => {
+export const DirectoryPage: FC<{
+  dirents: Dirent<string>[];
+  maxReached?: boolean;
+}> = ({ dirents, maxReached = false }) => {
+  const leadsToDir = (dirent: Dirent<string>) => dirent.isDirectory() || dirent.isSymbolicLink();
   const sortedDirents = dirents.toSorted((a, b) => {
-    const directoryCompare = +b.isDirectory() - +a.isDirectory();
+    const directoryCompare = +leadsToDir(b) - +leadsToDir(a);
     const fileCompare = +b.isFile() - +a.isFile();
     const nameCompare = a.name.localeCompare(b.name);
     // Directories are given precedence over files. Name compare acts as fallback
@@ -34,14 +38,14 @@ export const DirectoryPage: FC<{ dirents: Dirent<string>[] }> = ({ dirents }) =>
   return (
     <ul>
       <li>
-        <a href="..">../</a>
+        <a href={`/${getParentPath(dirents[0])}`}>../</a>
       </li>
       {sortedDirents.map((dirent) => {
         const { name } = dirent;
         return (
           <li>
-            {dirent.isDirectory() ? <FolderSVG /> : <FileSVG />}
-            <a href={`/${getRelativePath(dirent)}`}>{name}</a>{" "}
+            {leadsToDir(dirent) ? <FolderSVG /> : <FileSVG />}
+            {maxReached ? name : <a href={`/${getRelativePath(dirent)}`}>{name}</a>}
           </li>
         );
       })}

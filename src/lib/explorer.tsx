@@ -2,10 +2,11 @@ import { Hono } from "hono";
 import type { Dirent } from "node:fs";
 import { getAbsolutePath, getDirents, readDirent } from "./dir.js";
 import { DirectoryPage } from "../components/DirectoryPage.js";
+import { args } from "./args.js";
 
-export async function mountFilePath(app: Hono, dirent: Dirent<string>) {
+export async function mountFilePath(app: Hono, dirent: Dirent<string>, depth: number) {
   if (!dirent.isFile()) {
-    const route = await createAppExplorer(getAbsolutePath(dirent));
+    const route = await createAppExplorer(getAbsolutePath(dirent), depth);
 
     app.route(dirent.name, route);
     return;
@@ -20,16 +21,20 @@ export async function mountFilePath(app: Hono, dirent: Dirent<string>) {
   });
 }
 
-export async function createAppExplorer(path = process.cwd()) {
+export async function createAppExplorer(path = args.path, depth = args.depth) {
   const app = new Hono({ strict: false });
 
   const dirents = await getDirents(path);
 
   app.get("/", (ctx) => {
-    return ctx.render(<DirectoryPage dirents={dirents} />);
+    return ctx.render(<DirectoryPage dirents={dirents} maxReached={depth <= 0} />);
   });
 
-  await Promise.all(dirents.map((dirent) => mountFilePath(app, dirent)));
+  if (depth <= 0) {
+    return app;
+  }
+
+  await Promise.all(dirents.map((dirent) => mountFilePath(app, dirent, depth - 1)));
 
   return app;
 }

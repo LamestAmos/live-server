@@ -1,10 +1,11 @@
 import { serve } from "@hono/node-server";
 import app from "./app.js";
+import { args } from "./lib/args.js";
 
 const server = serve(
   {
     ...app,
-    port: 3000,
+    port: args.port,
   },
   (info) => {
     console.log(`Server is up and running on http://localhost:${info.port}`);
