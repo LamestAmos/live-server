@@ -1,6 +1,9 @@
 import { serve } from "@hono/node-server";
 import app from "./app.js";
 import { args } from "./lib/args.js";
+import { createTmpDir, rmTmpDir } from "./lib/dir.js";
+
+const tmpDir = await createTmpDir();
 
 const server = serve(
   {
@@ -12,13 +15,15 @@ const server = serve(
   },
 );
 
-process.on("SIGINT", () => {
+process.on("SIGINT", async () => {
   server.close();
+  await rmTmpDir(tmpDir);
   process.exit(0);
 });
 
 process.on("SIGTERM", () => {
-  server.close((err) => {
+  server.close(async (err) => {
+    await rmTmpDir(tmpDir);
     if (err) {
       console.error(err);
       process.exit(1);

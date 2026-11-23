@@ -1,7 +1,9 @@
 import type { Dirent } from "node:fs";
-import { opendir, readFile } from "node:fs/promises";
-import { resolve, relative, dirname } from "node:path";
+import { mkdtemp, opendir, readFile, rm } from "node:fs/promises";
+import { resolve, relative, dirname, join } from "node:path";
 import { args } from "./args.js";
+import { tmpdir } from "node:os";
+import { tryCatch } from "./utils.js";
 
 export async function readDirent(dirent: Dirent<string>) {
   const contents = await readFile(getAbsolutePath(dirent), { encoding: "utf8" });
@@ -34,4 +36,21 @@ export async function getDirents(path: string) {
   }
 
   return dirents;
+}
+
+export async function createTmpDir() {
+  const [err, tmpDir] = await tryCatch(mkdtemp(join(tmpdir(), "live-server-")));
+
+  if (err) {
+    console.error(err);
+    return;
+  }
+
+  return tmpDir;
+}
+
+export async function rmTmpDir(tmpDir: string | undefined | null) {
+  if (tmpDir) {
+    await rm(tmpDir, { force: true, recursive: true });
+  }
 }
