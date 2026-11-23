@@ -34,11 +34,13 @@ export const DirectoryPage: FC<{
     // Directories are given precedence over files. Name compare acts as fallback
     return directoryCompare - fileCompare + nameCompare;
   });
+  const parentPath = getParentPath(dirents[0]);
 
   return (
     <ul>
+      <title>{parentPath}</title>
       <li>
-        <a href={`/${getParentPath(dirents[0])}`}>../</a>
+        <a href={`/${parentPath}`}>../</a>
       </li>
       {sortedDirents.map((dirent) => {
         const { name } = dirent;
