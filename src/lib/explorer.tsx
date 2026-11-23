@@ -3,6 +3,11 @@ import type { Dirent } from "node:fs";
 import { getAbsolutePath, getDirents, readDirent } from "./dir.js";
 import { DirectoryPage } from "../components/DirectoryPage.js";
 import { args } from "./args.js";
+import { watcher } from "./watch.js";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
+let updated = false;
 
 export async function mountFilePath(app: Hono, dirent: Dirent<string>, depth: number) {
   if (!dirent.isFile()) {
@@ -14,8 +19,24 @@ export async function mountFilePath(app: Hono, dirent: Dirent<string>, depth: nu
 
   app.get(dirent.name, async (ctx) => {
     const content = await readDirent(dirent);
+    const wantUpdate = ctx.req.query("update");
     if (dirent.name.endsWith(".html")) {
-      return ctx.html(content);
+      const script = await readFile(resolve(process.cwd(), "./static/script.js"), {
+        encoding: "utf-8",
+      });
+      if (wantUpdate === "true") {
+        const update = updated;
+        updated = false;
+        return ctx.json(update);
+      }
+      watcher(getAbsolutePath(dirent), () => {
+        updated = true;
+      });
+      return ctx.html(`${content}<script>${script}</script>`);
+    }
+    if (dirent.name.endsWith(".css")) {
+      ctx.header("Content-Type", "text/css; charset=utf-8");
+      return ctx.body(content);
     }
     return ctx.text(content);
   });
