@@ -15,8 +15,11 @@ const options: ParseArgsOptionsConfig = {
   },
 };
 
-const parsedArgs = parseArgs({ options });
+const parsedArgs = parseArgs({ options, strict: false });
 
+/**
+ * @deprecated
+ */
 export const args = {
   port: Number(parsedArgs.values.port),
   depth: Number(parsedArgs.values.depth),

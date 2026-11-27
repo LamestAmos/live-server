@@ -1,0 +1,50 @@
+import { Command } from "commander";
+import packageJSON from "../../package.json" with { type: "json" };
+
+const validateNum = (
+  num: string | undefined,
+  name: string = "",
+  callback?: (num: number) => void,
+) => {
+  const asNumber = Number(num);
+  if (num && isNaN(asNumber)) {
+    console.error(`${name} must be number`);
+    process.exit(1);
+  }
+  callback?.(asNumber);
+};
+
+const program = new Command(packageJSON.name)
+  // Port
+  .option("-p, --port <number>", "Port of the local server", "3000")
+  .action(({ port }) =>
+    validateNum(port, "port", (port) => {
+      if (port <= 0 || port >= 65536) {
+        console.error(`Invalid port number: ${port}`);
+        process.exit(1);
+      }
+    }),
+  )
+  // Depth
+  .option("-d, --depth <number>", "Number of levels of file traversal", "3")
+  .action(({ depth }) =>
+    validateNum(depth, "depth", (depth) => {
+      if (depth < 0) {
+        console.error("depth must be positive");
+        process.exit(1);
+      }
+    }),
+  )
+  .option("--path <string>", "folder path to traverse", process.cwd());
+
+program.version(packageJSON.version).description(packageJSON.description).parse();
+
+const { port, depth, path } = program.opts();
+
+const args = {
+  port: Number(port),
+  depth: Number(depth),
+  path,
+};
+
+export default args;

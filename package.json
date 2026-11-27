@@ -1,5 +1,7 @@
 {
   "name": "live-server",
+  "version": "0.1.0",
+  "description": "A utility to start up a local dev server",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
@@ -11,9 +13,11 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.3",
+    "commander": "^15.1.0",
     "hono": "^4.13.13"
   },
   "devDependencies": {
+    "@commander-js/extra-typings": "^15.1.0",
     "@types/node": "^26.1.1",
     "oxfmt": "^0.73.0",
     "oxlint": "^1.88.0",

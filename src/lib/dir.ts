@@ -1,7 +1,7 @@
 import type { Dirent } from "node:fs";
 import { mkdtemp, opendir, readFile, rm } from "node:fs/promises";
 import { resolve, relative, dirname, join } from "node:path";
-import { args } from "./args.js";
+import args from "./command.js";
 import { tmpdir } from "node:os";
 import { tryCatch } from "./utils.js";
 

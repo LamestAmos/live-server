@@ -1,7 +1,9 @@
+#!/usr/bin/env node
+
 import { serve } from "@hono/node-server";
 import app from "./app.js";
-import { args } from "./lib/args.js";
 import { createTmpDir, rmTmpDir } from "./lib/dir.js";
+import args from "./lib/command.js";
 
 const tmpDir = await createTmpDir();
 

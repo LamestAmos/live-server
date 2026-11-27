@@ -1,3 +1,4 @@
+// Injected by live server
 const intervalID = setInterval(async () => {
   try {
     const response = await fetch(`${window.location.href}?update=true`);

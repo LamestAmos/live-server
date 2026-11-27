@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import type { Dirent } from "node:fs";
 import { getAbsolutePath, getDirents, readDirent } from "./dir.js";
 import { DirectoryPage } from "../components/DirectoryPage.js";
-import { args } from "./args.js";
+import args from "./command.js";
 import { watcher } from "./watch.js";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
