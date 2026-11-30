@@ -21,7 +21,7 @@ export async function mountFilePath(app: Hono, dirent: Dirent<string>, depth: nu
     const content = await readDirent(dirent);
     const wantUpdate = ctx.req.query("update");
     if (dirent.name.endsWith(".html")) {
-      const script = await readFile(resolve(process.cwd(), "./static/script.js"), {
+      const script = await readFile(resolve(process.cwd(), "./src/static/script.js"), {
         encoding: "utf-8",
       });
       if (wantUpdate === "true") {
