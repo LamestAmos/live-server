@@ -35,7 +35,7 @@ const program = new Command(packageJSON.name)
       }
     }),
   )
-  .option("--path <string>", "folder path to traverse", process.cwd());
+  .option("-P, --path <string>", "folder path to traverse", process.cwd());
 
 program.version(packageJSON.version).description(packageJSON.description).parse();
 
