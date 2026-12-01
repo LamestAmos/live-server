@@ -6,6 +6,7 @@ import args from "./command.js";
 import { watcher } from "./watch.js";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { getLinks } from "./get-links.js";
 
 let updated = false;
 
@@ -21,17 +22,23 @@ export async function mountFilePath(app: Hono, dirent: Dirent<string>, depth: nu
     const content = await readDirent(dirent);
     const wantUpdate = ctx.req.query("update");
     if (dirent.name.endsWith(".html")) {
-      const script = await readFile(resolve(process.cwd(), "./src/static/script.js"), {
-        encoding: "utf-8",
-      });
       if (wantUpdate === "true") {
         const update = updated;
         updated = false;
         return ctx.json(update);
       }
-      watcher(getAbsolutePath(dirent), () => {
-        updated = true;
+
+      const script = await readFile(resolve(process.cwd(), "./src/static/script.js"), {
+        encoding: "utf-8",
       });
+      const absolutePaths = [getAbsolutePath(dirent), ...getLinks(content, dirent.parentPath)];
+      // console.log(absolutePaths);
+
+      absolutePaths.forEach((path) =>
+        watcher(path, () => {
+          updated = true;
+        }),
+      );
       return ctx.html(`${content}<script>${script}</script>`);
     }
     if (dirent.name.endsWith(".css")) {
