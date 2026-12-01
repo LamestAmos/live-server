@@ -1,13 +1,14 @@
 import path from "node:path";
 import packageJSON from "../package.json" with { type: "json" };
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { execSync } from "node:child_process";
 
 const encoding: BufferEncoding = "utf-8";
 const buildPath = path.join(process.env.HOME ?? "$HOME", `.${packageJSON.name}`);
-mkdirSync(buildPath);
-mkdirSync(path.join(buildPath, "dist"));
-
+if (!existsSync(buildPath)) {
+  mkdirSync(buildPath);
+  mkdirSync(path.join(buildPath, "dist"));
+}
 ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml"].forEach((filePath) => {
   const absolutePath = `./${filePath}`;
   const fileContent = readFileSync(absolutePath, { encoding });
