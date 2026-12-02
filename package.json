@@ -1,6 +1,6 @@
 {
   "name": "live-server",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "A utility to start up a local dev server",
   "type": "module",
   "scripts": {

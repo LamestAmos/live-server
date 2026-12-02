@@ -5,8 +5,9 @@ import { DirectoryPage } from "../components/DirectoryPage.js";
 import args from "./command.js";
 import { fileWatch } from "./watch.js";
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import { getLinks } from "./get-links.js";
+import path from "node:path";
+import { buildPath } from "./build-path.js";
 
 let updated = false;
 
@@ -28,7 +29,7 @@ export async function mountFilePath(app: Hono, dirent: Dirent<string>, depth: nu
         return ctx.json(update);
       }
 
-      const script = await readFile(resolve(process.cwd(), "./src/client/script.js"), {
+      const script = await readFile(path.resolve(buildPath, "./dist/client/script.js"), {
         encoding: "utf-8",
       });
       const absolutePaths = [getAbsolutePath(dirent), ...getLinks(content, dirent.parentPath)];
@@ -39,7 +40,7 @@ export async function mountFilePath(app: Hono, dirent: Dirent<string>, depth: nu
           updated = true;
         }),
       );
-      return ctx.html(`${content}<script>${script}</script>`);
+      return ctx.html(`${content}<script type="module">${script}</script>`);
     }
     if (dirent.name.endsWith(".css")) {
       ctx.header("Content-Type", "text/css; charset=utf-8");

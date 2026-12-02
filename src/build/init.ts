@@ -1,10 +1,9 @@
 import path from "node:path";
-import packageJSON from "../../package.json" with { type: "json" };
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { execSync } from "node:child_process";
+import { buildPath } from "../lib/build-path.js";
 
 const encoding: BufferEncoding = "utf-8";
-const buildPath = path.join(process.env.HOME ?? "$HOME", `.${packageJSON.name}`);
 if (!existsSync(buildPath)) {
   mkdirSync(buildPath);
   mkdirSync(path.join(buildPath, "dist"));
@@ -16,3 +15,4 @@ if (!existsSync(buildPath)) {
 });
 
 execSync(`cp -r dist/* ${buildPath}/dist `);
+execSync(`cp src/client/style.css ${buildPath}/dist/client/`);
