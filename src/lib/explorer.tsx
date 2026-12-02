@@ -3,7 +3,7 @@ import type { Dirent } from "node:fs";
 import { getAbsolutePath, getDirents, readDirent } from "./dir.js";
 import { DirectoryPage } from "../components/DirectoryPage.js";
 import args from "./command.js";
-import { watcher } from "./watch.js";
+import { fileWatch } from "./watch.js";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { getLinks } from "./get-links.js";
@@ -35,7 +35,7 @@ export async function mountFilePath(app: Hono, dirent: Dirent<string>, depth: nu
       // console.log(absolutePaths);
 
       absolutePaths.forEach((path) =>
-        watcher(path, () => {
+        fileWatch(path, () => {
           updated = true;
         }),
       );

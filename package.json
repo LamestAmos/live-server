@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc && tsx src/init.ts && cd $HOME/.live-server/ && node dist/build.js",
+    "build": "tsc && tsx src/build/init.ts && cd $HOME/.live-server/ && node dist/build/install.ts",
     "start": "node dist/index.js",
     "lint": "oxlint",
+    "alias": "alias lvs='~/.live-server/dist/index.js' && alias live-server='~/.live-server/dist/index.js'",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt"
   },
