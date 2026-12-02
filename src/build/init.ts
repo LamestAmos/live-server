@@ -1,5 +1,5 @@
 import path from "node:path";
-import packageJSON from "../package.json" with { type: "json" };
+import packageJSON from "../../package.json" with { type: "json" };
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { execSync } from "node:child_process";
 
