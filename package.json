@@ -1,11 +1,11 @@
 {
   "name": "live-server",
-  "version": "0.2.0",
+  "version": "0.3.1",
   "description": "A utility to start up a local dev server",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc && tsx src/build/init.ts && cd $HOME/.live-server/ && node dist/build/install.ts",
+    "build": "tsc && tsx src/build/init.ts && cd $HOME/.live-server/ && node dist/build/install.js",
     "start": "node dist/index.js",
     "lint": "oxlint",
     "alias": "alias lvs='~/.live-server/dist/index.js' && alias live-server='~/.live-server/dist/index.js'",

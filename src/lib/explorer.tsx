@@ -28,7 +28,7 @@ export async function mountFilePath(app: Hono, dirent: Dirent<string>, depth: nu
         return ctx.json(update);
       }
 
-      const script = await readFile(resolve(process.cwd(), "./src/static/script.js"), {
+      const script = await readFile(resolve(process.cwd(), "./src/client/script.js"), {
         encoding: "utf-8",
       });
       const absolutePaths = [getAbsolutePath(dirent), ...getLinks(content, dirent.parentPath)];
