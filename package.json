@@ -1,14 +1,13 @@
 {
   "name": "live-server",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "A utility to start up a local dev server",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc && tsx src/build/init.ts && cd $HOME/.live-server/ && node dist/build/install.js",
+    "build": "tsc && esbuild dist/index.js --bundle --minify --platform=node --format=esm --outfile=dist/build.js && node --build-sea sea-config.json",
     "start": "node dist/index.js",
     "lint": "oxlint",
-    "alias": "alias lvs='~/.live-server/dist/index.js' && alias live-server='~/.live-server/dist/index.js'",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt"
   },
@@ -21,6 +20,7 @@
   "devDependencies": {
     "@commander-js/extra-typings": "^15.1.0",
     "@types/node": "^26.1.1",
+    "esbuild": "^0.28.2",
     "oxfmt": "^0.73.0",
     "oxlint": "^1.88.0",
     "tsx": "^4.23.0",

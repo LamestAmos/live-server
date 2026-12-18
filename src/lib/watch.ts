@@ -1,4 +1,4 @@
-import { watch, type WatchEventType } from "node:fs";
+import { existsSync, watch, type WatchEventType } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { getAbsolutePath, getDirents } from "./dir.js";
 
@@ -13,10 +13,12 @@ type FileWatcherEvent = FolderWatcherEvent & {
 
 export function fileWatch(file: string, callback: (ev: FileWatcherEvent) => void) {
   return watch(file, { encoding: "utf-8" }, async (ev) => {
-    if (ev === "change") {
-      const content = await readFile(file, { encoding: "utf-8" });
-      callback({ ev, file, content });
+    if (!existsSync(file)) {
+      console.error(`${file} does not exist`);
+      return;
     }
+    const content = await readFile(file, { encoding: "utf-8" });
+    callback({ ev, file, content });
   });
 }
 
@@ -33,6 +35,10 @@ export async function folderWatch(
     .map((dirent) => folderWatch(getAbsolutePath(dirent), callback, --depth));
 
   let folderWatcher = watch(folder, { encoding: "utf-8" }, async (ev, file) => {
+    if (file && !existsSync(file)) {
+      console.error(`${file} does not exist`);
+      return;
+    }
     if (ev === "rename") {
       callback({ ev, file: file ?? folder });
       const newFolderWather = await folderWatch(folder, callback);

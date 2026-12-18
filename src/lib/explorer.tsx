@@ -4,10 +4,8 @@ import { getAbsolutePath, getDirents, readDirent } from "./dir.js";
 import { DirectoryPage } from "../components/DirectoryPage.js";
 import args from "./command.js";
 import { fileWatch } from "./watch.js";
-import { readFile } from "node:fs/promises";
 import { getLinks } from "./get-links.js";
-import path from "node:path";
-import { buildPath } from "./build-path.js";
+import { assets } from "./assets.js";
 
 let updated = false;
 
@@ -29,9 +27,7 @@ export async function mountFilePath(app: Hono, dirent: Dirent<string>, depth: nu
         return ctx.json(update);
       }
 
-      const script = await readFile(path.resolve(buildPath, "./dist/client/script.js"), {
-        encoding: "utf-8",
-      });
+      const script = assets.scriptJs;
       const absolutePaths = [getAbsolutePath(dirent), ...getLinks(content, dirent.parentPath)];
       // console.log(absolutePaths);
 
@@ -45,6 +41,10 @@ export async function mountFilePath(app: Hono, dirent: Dirent<string>, depth: nu
     if (dirent.name.endsWith(".css")) {
       ctx.header("Content-Type", "text/css; charset=utf-8");
       return ctx.body(content);
+    }
+
+    if (dirent.name.endsWith(".json")) {
+      return ctx.json(JSON.parse(content));
     }
     return ctx.text(content);
   });

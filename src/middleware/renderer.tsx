@@ -1,13 +1,9 @@
 import { createMiddleware } from "hono/factory";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { buildPath } from "../lib/build-path.js";
+import { assets } from "../lib/assets.js";
 
 export const renderer = createMiddleware(async (ctx, next) => {
   ctx.setRenderer(async (content) => {
-    const styles = await readFile(path.resolve(buildPath, "./dist/client/style.css"), {
-      encoding: "utf-8",
-    });
+    const styles = assets.styleCss;
     return ctx.html(
       <html>
         <head>

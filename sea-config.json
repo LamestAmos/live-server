@@ -1,0 +1,10 @@
+{
+  "main": "dist/build.js",
+  "output": "dist/live-server",
+  "disableExperimentalSEAWarning": true,
+  "mainFormat": "module",
+  "assets": {
+    "script.js": "./client/script.js",
+    "style.css": "./client/style.css"
+  }
+}

@@ -1,6 +1,7 @@
 import { parseHTML } from "linkedom";
 import path from "node:path";
 import args from "./command.js";
+import { existsSync } from "node:fs";
 
 export function getLinks(html: string, parentPath: string) {
   const { document } = parseHTML(html);
@@ -13,11 +14,20 @@ export function getLinks(html: string, parentPath: string) {
 
   const relativeLinks = [...scripts, ...links].filter((link) => isRelative(link));
 
-  const absolutePaths = relativeLinks.map((link) => path.resolve(args.path, parentPath, link));
+  const absolutePaths = relativeLinks
+    .map((link) => path.resolve(args.path, parentPath, appendBreadCrumb(link)))
+    .filter((path) => existsSync(path));
 
   return absolutePaths;
 }
 
 function isRelative(path: string) {
   return !path.startsWith("http");
+}
+
+function appendBreadCrumb(link: string) {
+  if (!link.startsWith("/")) {
+    return link;
+  }
+  return `.${link}`;
 }

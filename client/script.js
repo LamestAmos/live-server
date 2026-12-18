@@ -14,4 +14,4 @@ const intervalID = setInterval(async () => {
     console.error(err);
     clearInterval(intervalID);
   }
-}, 2000);
+}, 1200);
