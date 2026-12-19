@@ -37,20 +37,22 @@ export const DirectoryPage: FC<{
   const parentPath = getParentPath(dirents[0]);
 
   return (
-    <ul>
+    <>
       <title>{parentPath}</title>
-      <li>
-        <a href={`/${parentPath}`}>../</a>
-      </li>
-      {sortedDirents.map((dirent) => {
-        const { name } = dirent;
-        return (
-          <li>
-            {leadsToDir(dirent) ? <FolderSVG /> : <FileSVG />}
-            {maxReached ? name : <a href={`/${getRelativePath(dirent)}`}>{name}</a>}
-          </li>
-        );
-      })}
-    </ul>
+      <ul>
+        <li>
+          <a href={`/${parentPath}`}>../</a>
+        </li>
+        {sortedDirents.map((dirent) => {
+          const { name } = dirent;
+          return (
+            <li>
+              {leadsToDir(dirent) ? <FolderSVG /> : <FileSVG />}
+              {maxReached ? name : <a href={`/${getRelativePath(dirent)}`}>{name}</a>}
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 };
