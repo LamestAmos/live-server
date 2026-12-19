@@ -6,8 +6,9 @@ import args from "./command.js";
 import { fileWatch } from "./watch.js";
 import { getLinks } from "./get-links.js";
 import { assets } from "./assets.js";
+import { constructCompoundHash, hashFile } from "./hash.js";
 
-let updated = false;
+const hashMap = new Map<string, string>();
 
 export async function mountFilePath(app: Hono, dirent: Dirent<string>, depth: number) {
   if (!dirent.isFile()) {
@@ -20,20 +21,20 @@ export async function mountFilePath(app: Hono, dirent: Dirent<string>, depth: nu
   app.get(dirent.name, async (ctx) => {
     const content = await readDirent(dirent);
     const wantUpdate = ctx.req.query("update");
+    const path = getAbsolutePath(dirent);
     if (dirent.name.endsWith(".html")) {
-      if (wantUpdate === "true") {
-        const update = updated;
-        updated = false;
-        return ctx.json(update);
+      const absolutePaths = [path, ...getLinks(content, dirent.parentPath)];
+      const hash = constructCompoundHash(absolutePaths, hashMap);
+      if (wantUpdate === "true" && hash) {
+        return ctx.text(hash);
       }
 
       const script = assets.scriptJs;
-      const absolutePaths = [getAbsolutePath(dirent), ...getLinks(content, dirent.parentPath)];
       // console.log(absolutePaths);
 
       absolutePaths.forEach((path) =>
-        fileWatch(path, () => {
-          updated = true;
+        fileWatch(path, (ev) => {
+          hashMap.set(path, hashFile(ev.content));
         }),
       );
       return ctx.html(`${content}<script type="module">${script}</script>`);
