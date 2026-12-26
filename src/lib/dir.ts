@@ -1,21 +1,37 @@
 import type { Dirent } from "node:fs";
 import { mkdtemp, opendir, readFile, rm } from "node:fs/promises";
-import { resolve, relative, dirname, join } from "node:path";
+import { resolve, relative, dirname, join, matchesGlob } from "node:path";
 import args from "./command.js";
 import { tmpdir } from "node:os";
 import { tryCatch } from "./utils.js";
 
 export async function readDirent(dirent: Dirent<string>) {
-  const contents = await readFile(getAbsolutePath(dirent), { encoding: "utf8" });
-  return contents;
+  try {
+    const contents = await readFile(getAbsolutePath(dirent), { encoding: "utf8" });
+    return contents;
+  } catch {
+    return "";
+  }
 }
 
 export function getAbsolutePath(dirent: Dirent<string>) {
-  return resolve(dirent.parentPath, dirent.name);
+  try {
+    return resolve(dirent.parentPath, dirent.name);
+  } catch {
+    return "";
+  }
 }
 
 export function getRelativePath(dirent: Dirent<string>) {
-  return relative(args.path, getAbsolutePath(dirent));
+  try {
+    return relative(args.path, getAbsolutePath(dirent));
+  } catch {
+    return "";
+  }
+}
+
+export function pathExcluded(dirent: Dirent<string>) {
+  return matchesGlob(dirent.name, args.exclude);
 }
 
 export function getParentPath(dirent: Dirent<string>) {

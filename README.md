@@ -31,7 +31,9 @@ A utility to start up a local dev server
 Options:
   -p, --port <number>   Port of the local server (default: "3000")
   -d, --depth <number>  Number of levels of file traversal (default: "3")
-  -P, --path <string>   folder path to traverse (default: "/path/to/dir/")
+  -P, --path <string>   folder path to traverse (default: "/path/to/cwd/")
+  -x, --exclude <glob>  matched folders/files will be ignored (default: ".*")
+  -N, --no-live         flag to remove live updates
   -V, --version         output the version number
   -h, --help            display help for command
 ```
