@@ -34,6 +34,7 @@ Options:
   -P, --path <string>   folder path to traverse (default: "/path/to/cwd/")
   -x, --exclude <glob>  matched folders/files will be ignored (default: ".*")
   -N, --no-live         flag to remove live updates
+  -L, --log             flag to output server logs
   -V, --version         output the version number
   -h, --help            display help for command
 ```
