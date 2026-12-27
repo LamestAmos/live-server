@@ -5,13 +5,14 @@ import args from "./command.js";
 import { tmpdir } from "node:os";
 import { tryCatch } from "./utils.js";
 
-export async function readDirent(dirent: Dirent<string>) {
-  try {
-    const contents = await readFile(getAbsolutePath(dirent), { encoding: "utf8" });
-    return contents;
-  } catch {
-    return "";
-  }
+export function readDirent(dirent: Dirent<string>) {
+  return getFileContent(getAbsolutePath(dirent));
+}
+
+export async function getFileContent(filePath: string) {
+  const [err, content] = await tryCatch(readFile(filePath, { encoding: "utf-8" }));
+  if (err) return "";
+  return content;
 }
 
 export function getAbsolutePath(dirent: Dirent<string>) {
@@ -47,8 +48,8 @@ export async function getDirents(path: string) {
   try {
     const dir = await opendir(path);
     for await (const dirent of dir) dirents.push(dirent);
-  } catch (err) {
-    console.error(err);
+  } catch {
+    // console.error(err);
   }
 
   return dirents;

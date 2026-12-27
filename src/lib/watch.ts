@@ -1,6 +1,5 @@
-import { watch, type WatchEventType } from "node:fs";
-import { readFile } from "node:fs/promises";
-import { getAbsolutePath, getDirents } from "./dir.js";
+import { watch, type FSWatcher, type WatchEventType } from "node:fs";
+import { getAbsolutePath, getDirents, getFileContent } from "./dir.js";
 
 type FolderWatcherEvent = {
   ev: WatchEventType;
@@ -12,10 +11,12 @@ type FileWatcherEvent = FolderWatcherEvent & {
 };
 
 export function fileWatch(file: string, callback: (ev: FileWatcherEvent) => void) {
-  return watch(file, { encoding: "utf-8" }, async (ev) => {
-    const content = await readFile(file, { encoding: "utf-8" });
-    callback({ ev, file, content });
-  });
+  try {
+    return watch(file, { encoding: "utf-8" }, async (ev) => {
+      const content = await getFileContent(file);
+      callback({ ev, file, content });
+    });
+  } catch {}
 }
 
 export async function folderWatch(
@@ -31,19 +32,25 @@ export async function folderWatch(
       .filter((dirent) => dirent.isDirectory())
       .map((dirent) => folderWatch(getAbsolutePath(dirent), callback, depth - 1)),
   );
-
-  let folderWatcher = watch(folder, { encoding: "utf-8" }, async (ev, file) => {
-    if (ev === "rename") {
-      callback({ ev, file: file ?? folder });
-      const newFolderWather = await folderWatch(folder, callback);
-      if (newFolderWather != null) {
-        watchers.forEach(async (watcher) => {
-          watcher?.().close();
-        });
-        folderWatcher = newFolderWather();
+  let folderWatcher: FSWatcher | null;
+  try {
+    folderWatcher = watch(folder, { encoding: "utf-8" }, async (ev, file) => {
+      if (ev === "rename") {
+        callback({ ev, file: file ?? folder });
+        const newFolderWather = await folderWatch(folder, callback);
+        if (newFolderWather != null) {
+          watchers.forEach(async (watcherFn) => {
+            const watcher = watcherFn?.();
+            if (!watcher) return;
+            watcher.close();
+          });
+          folderWatcher = newFolderWather();
+        }
       }
-    }
-  });
+    });
+  } catch {
+    folderWatcher = null;
+  }
 
   return () => folderWatcher;
 }
