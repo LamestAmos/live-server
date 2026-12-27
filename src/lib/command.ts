@@ -40,11 +40,13 @@ const program = new Command(packageJSON.name)
   // Exclude
   .option("-x, --exclude <glob>", "matched folders/files will be ignored", ".*")
   // No Live
-  .option("-N, --no-live", "flag to remove live updates");
+  .option("-N, --no-live", "flag to remove live updates")
+  // Logs
+  .option("-L, --log", "flag to output server logs");
 
 program.version(packageJSON.version).description(packageJSON.description).parse();
 
-const { port, depth, path, exclude, live } = program.opts();
+const { port, depth, path, exclude, live, log } = program.opts();
 
 const args = {
   port: Number(port),
@@ -52,6 +54,7 @@ const args = {
   path,
   exclude,
   live,
+  log,
 };
 
 export default args;

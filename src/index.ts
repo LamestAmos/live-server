@@ -9,7 +9,7 @@ import createApp from "./app.js";
 const tmpDir = await createTmpDir();
 
 const liveServe = async (callback?: () => void) => {
-  const app = await createApp();
+  const app = await createApp(args.log);
   return serve(
     {
       ...app,
